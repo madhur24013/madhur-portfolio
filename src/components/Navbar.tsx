@@ -1,19 +1,21 @@
-import { useEffect } from "react";
+import { useLayoutEffect } from "react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import HoverLinks from "./HoverLinks";
 import { gsap } from "gsap";
-import { ScrollSmoother } from "gsap-trial/ScrollSmoother";
+import { ScrollSmoother } from "gsap/ScrollSmoother";
 import "./styles/Navbar.css";
 
 gsap.registerPlugin(ScrollSmoother, ScrollTrigger);
 export let smoother: ScrollSmoother;
 
 const Navbar = () => {
-  useEffect(() => {
+  // Layout effect so the smoother exists before Work's useGSAP pin is created; otherwise the pin uses the wrong scroller and sections overlap.
+  useLayoutEffect(() => {
+    history.scrollRestoration = "manual";
     smoother = ScrollSmoother.create({
       wrapper: "#smooth-wrapper",
       content: "#smooth-content",
-      smooth: 1.7,
+      smooth: 1.1, // catch-up time in seconds; 1.7 felt laggy behind the wheel
       speed: 1.7,
       effects: true,
       autoResize: true,
@@ -42,15 +44,15 @@ const Navbar = () => {
   return (
     <>
       <div className="header">
-        <a href="/#" className="navbar-title" data-cursor="disable">
-          Logo
+        <a href="#" className="navbar-title" data-cursor="disable">
+          MH
         </a>
         <a
-          href="mailto:example@mail.com"
+          href="mailto:haryanmadhur@gmail.com"
           className="navbar-connect"
           data-cursor="disable"
         >
-          example@mail.com
+          haryanmadhur@gmail.com
         </a>
         <ul>
           <li>

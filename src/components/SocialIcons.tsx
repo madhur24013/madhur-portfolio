@@ -1,9 +1,4 @@
-import {
-  FaGithub,
-  FaInstagram,
-  FaLinkedinIn,
-  FaXTwitter,
-} from "react-icons/fa6";
+import { FaGithub } from "react-icons/fa6";
 import "./styles/SocialIcons.css";
 import { TbNotes } from "react-icons/tb";
 import { useEffect } from "react";
@@ -23,6 +18,8 @@ const SocialIcons = () => {
       let currentX = 0;
       let currentY = 0;
 
+      // Animate only until the icon settles; an always-on loop restyled it every frame.
+      let running = false;
       const updatePosition = () => {
         currentX += (mouseX - currentX) * 0.1;
         currentY += (mouseY - currentY) * 0.1;
@@ -30,7 +27,14 @@ const SocialIcons = () => {
         link.style.setProperty("--siLeft", `${currentX}px`);
         link.style.setProperty("--siTop", `${currentY}px`);
 
-        requestAnimationFrame(updatePosition);
+        running = Math.abs(mouseX - currentX) + Math.abs(mouseY - currentY) > 0.1;
+        if (running) requestAnimationFrame(updatePosition);
+      };
+      const kick = () => {
+        if (!running) {
+          running = true;
+          requestAnimationFrame(updatePosition);
+        }
       };
 
       const onMouseMove = (e: MouseEvent) => {
@@ -44,11 +48,12 @@ const SocialIcons = () => {
           mouseX = rect.width / 2;
           mouseY = rect.height / 2;
         }
+        kick();
       };
 
       document.addEventListener("mousemove", onMouseMove);
 
-      updatePosition();
+      kick();
 
       return () => {
         elem.removeEventListener("mousemove", onMouseMove);
@@ -60,23 +65,8 @@ const SocialIcons = () => {
     <div className="icons-section">
       <div className="social-icons" data-cursor="icons" id="social">
         <span>
-          <a href="https://github.com" target="_blank">
+          <a href="https://github.com/madhur24013" target="_blank">
             <FaGithub />
-          </a>
-        </span>
-        <span>
-          <a href="https://www.linkedin.com" target="_blank">
-            <FaLinkedinIn />
-          </a>
-        </span>
-        <span>
-          <a href="https://x.com" target="_blank">
-            <FaXTwitter />
-          </a>
-        </span>
-        <span>
-          <a href="https://www.instagram.com" target="_blank">
-            <FaInstagram />
           </a>
         </span>
       </div>

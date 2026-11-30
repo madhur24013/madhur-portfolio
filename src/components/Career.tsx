@@ -1,5 +1,26 @@
 import "./styles/Career.css";
 
+const jobs = [
+  {
+    role: "Cybersecurity Intern",
+    company: "Hacktify",
+    year: "2024",
+    text: "Ran web application vulnerability assessments and penetration tests, finding issues like XSS and SQL injection with Burp Suite, Nmap and Wireshark.",
+  },
+  {
+    role: "Academic Expert",
+    company: "Apni Patshala",
+    year: "2025",
+    text: "Built SOPs, academic workflows and curriculum frameworks for 52+ digital learning centres reaching 8,563+ students, and led intern onboarding.",
+  },
+  {
+    role: "Business Development Executive",
+    company: "Vridora Realtors",
+    year: "2026",
+    text: "Worked with HNI and Ultra-HNI clients on luxury real estate, managed relationships and negotiations, and closed a deal of about ₹3.3 crore.",
+  },
+];
+
 const Career = () => {
   return (
     <div className="career-section section-container">
@@ -12,48 +33,18 @@ const Career = () => {
           <div className="career-timeline">
             <div className="career-dot"></div>
           </div>
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
+          {jobs.map((job) => (
+            <div className="career-info-box" key={job.role}>
+              <div className="career-info-in">
+                <div className="career-role">
+                  <h4>{job.role}</h4>
+                  <h5>{job.company}</h5>
+                </div>
+                <h3>{job.year}</h3>
               </div>
-              <h3>20XX</h3>
+              <p>{job.text}</p>
             </div>
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
-            </p>
-          </div>
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
-              </div>
-              <h3>20XX</h3>
-            </div>
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
-            </p>
-          </div>
-          <div className="career-info-box">
-            <div className="career-info-in">
-              <div className="career-role">
-                <h4>Position In Company</h4>
-                <h5>Company Name</h5>
-              </div>
-              <h3>NOW</h3>
-            </div>
-            <p>
-              Lorem ipsum dolor sit amet consectetur adipisicing elit. Enim
-              labore sit non ipsum temporibus quidem, deserunt eaque officiis
-              mollitia ratione suscipit repellat.
-            </p>
-          </div>
+          ))}
         </div>
       </div>
     </div>

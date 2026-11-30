@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { useRef, useMemo, useState, useEffect } from "react";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Environment } from "@react-three/drei";
 import { EffectComposer, N8AO } from "@react-three/postprocessing";
 import {
@@ -11,23 +11,47 @@ import {
   RapierRigidBody,
 } from "@react-three/rapier";
 
-const textureLoader = new THREE.TextureLoader();
-const imageUrls = [
-  "/images/react2.webp",
-  "/images/next2.webp",
-  "/images/node2.webp",
-  "/images/express.webp",
-  "/images/mongo.webp",
-  "/images/mysql.webp",
-  "/images/typescript.webp",
-  "/images/javascript.webp",
+// Badge textures drawn in the same layout as the bundled logo images:
+// white sphere wrap with two square badges at 26% and 74% of the width.
+function badgeTexture(label: string, bg: string, fg: string) {
+  const canvas = document.createElement("canvas");
+  canvas.width = 702;
+  canvas.height = 483;
+  const ctx = canvas.getContext("2d")!;
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const size = 210;
+  let font = 96;
+  ctx.font = `800 ${font}px Syne, sans-serif`;
+  while (ctx.measureText(label).width > size - 24) ctx.font = `800 ${--font}px Syne, sans-serif`;
+  for (const cx of [183, 519]) {
+    ctx.fillStyle = bg;
+    ctx.fillRect(cx - size / 2, 241 - size / 2, size, size);
+    ctx.fillStyle = fg;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(label, cx, 241);
+  }
+  return new THREE.CanvasTexture(canvas);
+}
+
+const textures = [
+  new THREE.TextureLoader().load(`${import.meta.env.BASE_URL}images/javascript.webp`),
+  badgeTexture("HTML5", "#e34f26", "#ffffff"),
+  badgeTexture("CSS3", "#1572b6", "#ffffff"),
+  badgeTexture("GSAP", "#0ae448", "#0e100f"),
+  badgeTexture("Three.js", "#111111", "#ffffff"),
+  badgeTexture("Python", "#3776ab", "#ffd343"),
+  badgeTexture("GitHub", "#24292f", "#ffffff"),
+  badgeTexture("Claude", "#d97757", "#ffffff"),
 ];
-const textures = imageUrls.map((url) => textureLoader.load(url));
 
 const sphereGeometry = new THREE.SphereGeometry(1, 28, 28);
 
 const spheres = [...Array(30)].map(() => ({
   scale: [0.7, 1, 0.8, 1, 1][Math.floor(Math.random() * 5)],
+  // Picked once; picking inside render re-shuffled every ball on each re-render.
+  materialIndex: Math.floor(Math.random() * textures.length),
 }));
 
 type SphereProps = {
@@ -89,6 +113,17 @@ function SphereGeo({
       />
     </RigidBody>
   );
+}
+
+// Balls start off-camera, so their textures and shaders would otherwise upload/compile
+// on the first visible frame (a ~0.5 s hitch mid-scroll). Do it as soon as they mount.
+function Warmup() {
+  const { gl, scene, camera } = useThree();
+  useEffect(() => {
+    textures.forEach((t) => gl.initTexture(t));
+    gl.compile(scene, camera);
+  }, [gl, scene, camera]);
+  return null;
 }
 
 type PointerProps = {
@@ -171,7 +206,9 @@ const TechStack = () => {
       <h2> My Techstack</h2>
 
       <Canvas
-        shadows
+        dpr={[1, 1.5]}
+        // "demand" draws one frame on mount so shaders compile up front, not as a hitch mid-scroll.
+        frameloop={isActive ? "always" : "demand"}
         gl={{ alpha: true, stencil: false, depth: false, antialias: false }}
         camera={{ position: [0, 0, 20], fov: 32.5, near: 1, far: 100 }}
         onCreated={(state) => (state.gl.toneMappingExposure = 1.5)}
@@ -193,18 +230,19 @@ const TechStack = () => {
             <SphereGeo
               key={i}
               {...props}
-              material={materials[Math.floor(Math.random() * materials.length)]}
+              material={materials[props.materialIndex]}
               isActive={isActive}
             />
           ))}
+          <Warmup />
         </Physics>
         <Environment
-          files="/models/char_enviorment.hdr"
+          files={`${import.meta.env.BASE_URL}models/char_enviorment.hdr`}
           environmentIntensity={0.5}
           environmentRotation={[0, 4, 2]}
         />
         <EffectComposer enableNormalPass={false}>
-          <N8AO color="#0f002c" aoRadius={2} intensity={1.15} />
+          <N8AO color="#0e1012" aoRadius={2} intensity={1.15} halfRes />
         </EffectComposer>
       </Canvas>
     </div>

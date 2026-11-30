@@ -6,9 +6,10 @@ const About = () => {
       <div className="about-me">
         <h3 className="title">About Me</h3>
         <p className="para">
-          Lorem ipsum dolor sit amet consectetur adipisicing elit. Hic quis
-          dolores numquam iusto Ratione earum ducimus autem id iure pariatur
-          dolorum quae maiores.
+          I'm Madhur, a creative developer who turns ideas into digital
+          experiences through design, technology and storytelling. I bring
+          together web design, UI/UX, creative direction and digital marketing
+          to build work that looks distinctive and serves a purpose.
         </p>
       </div>
     </div>

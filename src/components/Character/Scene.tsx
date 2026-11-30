@@ -32,7 +32,7 @@ const Scene = () => {
         antialias: true,
       });
       renderer.setSize(container.width, container.height);
-      renderer.setPixelRatio(window.devicePixelRatio);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1;
       canvasDiv.current.appendChild(renderer.domElement);
@@ -84,7 +84,7 @@ const Scene = () => {
       let debounce: number | undefined;
       const onTouchStart = (event: TouchEvent) => {
         const element = event.target as HTMLElement;
-        debounce = setTimeout(() => {
+        debounce = window.setTimeout(() => {
           element?.addEventListener("touchmove", (e: TouchEvent) =>
             handleTouchMove(e, (x, y) => (mouse = { x, y }))
           );
@@ -106,8 +106,19 @@ const Scene = () => {
         landingDiv.addEventListener("touchstart", onTouchStart);
         landingDiv.addEventListener("touchend", onTouchEnd);
       }
+      // Skip GPU work while the character canvas is scrolled out of view.
+      let onScreen = true;
+      const observer = new IntersectionObserver(([entry]) => {
+        onScreen = entry.isIntersecting;
+      });
+      observer.observe(canvasDiv.current);
+      let frameId = 0;
       const animate = () => {
-        requestAnimationFrame(animate);
+        frameId = requestAnimationFrame(animate);
+        if (!onScreen) {
+          clock.getDelta();
+          return;
+        }
         if (headBone) {
           handleHeadRotation(
             headBone,
@@ -127,6 +138,9 @@ const Scene = () => {
       };
       animate();
       return () => {
+        // Without this, StrictMode's remount left a second render loop running.
+        cancelAnimationFrame(frameId);
+        observer.disconnect();
         clearTimeout(debounce);
         scene.clear();
         renderer.dispose();

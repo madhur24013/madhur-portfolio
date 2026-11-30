@@ -3,7 +3,7 @@ import { RGBELoader } from "three-stdlib";
 import { gsap } from "gsap";
 
 const setLighting = (scene: THREE.Scene) => {
-  const directionalLight = new THREE.DirectionalLight(0xc7a9ff, 0);
+  const directionalLight = new THREE.DirectionalLight(0xdfe5ea, 0);
   directionalLight.intensity = 0;
   directionalLight.position.set(-0.47, -0.32, -1);
   directionalLight.castShadow = true;
@@ -13,14 +13,24 @@ const setLighting = (scene: THREE.Scene) => {
   directionalLight.shadow.camera.far = 50;
   scene.add(directionalLight);
 
-  const pointLight = new THREE.PointLight(0xc2a4ff, 0, 100, 3);
+  const pointLight = new THREE.PointLight(0xe6ebf0, 0, 100, 3);
   pointLight.position.set(3, 12, 4);
   pointLight.castShadow = true;
   scene.add(pointLight);
 
   new RGBELoader()
-    .setPath("/models/")
+    .setPath(`${import.meta.env.BASE_URL}models/`)
+    .setDataType(THREE.FloatType)
     .load("char_enviorment.hdr", function (texture) {
+      // The HDR is purple-tinted; keep its brightness but recolour it cool neutral for the palette.
+      const data = texture.image.data as unknown as Float32Array;
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+        data[i] = lum * 0.94;
+        data[i + 1] = lum * 0.97;
+        data[i + 2] = lum * 1.0;
+      }
+      texture.needsUpdate = true;
       texture.mapping = THREE.EquirectangularReflectionMapping;
       scene.environment = texture;
       scene.environmentIntensity = 0;

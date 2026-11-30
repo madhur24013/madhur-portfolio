@@ -1,13 +1,16 @@
-import { SplitText } from "gsap-trial/SplitText";
+import { SplitText } from "gsap/SplitText";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { smoother } from "../Navbar";
 
 export function initialFX() {
   document.body.style.overflowY = "auto";
   smoother.paused(false);
+  // Re-measure now that the model, fonts and images are in place.
+  ScrollTrigger.refresh();
   document.getElementsByTagName("main")[0].classList.add("main-active");
   gsap.to("body", {
-    backgroundColor: "#0b080c",
+    backgroundColor: "#121314",
     duration: 0.5,
     delay: 1,
   });
